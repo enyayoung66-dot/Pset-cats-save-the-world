@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2036: Kitties Save the World</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: url('鼠标.png'), auto; 
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url('背景第一页.png') center/cover no-repeat;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased; /* Mac字体优化 */
+        }
+
+        .space-cat-nest::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 50%, rgba(255, 153, 204, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(102, 204, 255, 0.1) 0%, transparent 50%);
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 1200px;
+            min-height: 600px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 30px;
+            box-shadow: 0 0 50px rgba(255, 153, 204, 0.5),
+                        inset 0 0 30px rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 153, 204, 0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .title {
+            font-size: 4em;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px #ff99cc, 0 0 60px #ff66aa;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 30px #ff99cc, 0 0 60px #ff66aa; }
+            50% { text-shadow: 0 0 50px #ff66aa, 0 0 90px #ff3388; }
+        }
+
+        .subtitle {
+            font-size: 1.5em;
+            text-align: center;
+            color: #ffccff;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff99cc, #ff66aa);
+            border: none;
+            color: white;
+            font-size: 1.2em;
+            padding: 15px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(255, 153, 204, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            font-weight: bold;
+            letter-spacing: 2px;
+            -webkit-appearance: none; /* Mac按钮样式优化 */
+        }
+
+        .btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 40px #ff99cc;
+            background: linear-gradient(135deg, #ff66aa, #ff3388);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Mac滚动条优化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f120;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff99cc80;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff66aa;
+        }
+
+        .cards-container {
+            display: flex;
+            gap: 20px;
+            justify-content: flex-start;
+            margin: 30px 0;
+            overflow-x: auto;
+            padding-bottom: 15px;
+            scrollbar-width: thin;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            padding: 20px;
+            width: 200px;
+            border: 2px solid rgba(255, 153, 204, 0.5);
+            transition: all 0.3s;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 30px #ff99cc;
+            border-color: #ff99cc;
+        }
+
+        .card.selected {
+            border: 4px solid #ff66aa;
+            background: rgba(255, 102, 170, 0.3);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #ff66aa;
+        }
+
+        .card img  {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 0 15px rgba(255, 153, 204, 0.4);
+            border: 2px solid rgba(255, 153, 204, 0.5);
+        }
+
+        @keyframes cardRotate {
+            0% { transform: rotateY(0deg); opacity: 0; }
+            50% { transform: rotateY(180deg); opacity: 0.5; }
+            100% { transform: rotateY(360deg); opacity: 1; }
+        }
+
+        .wave-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            padding: 20px;
+            width: 200px;
+            border: 2px solid rgba(255, 153, 204, 0.5);
+            transition: all 0.3s;
+            text-align: center;
+            animation: cardRotate 0.8s ease-in-out;
+        }
+
+        .wave-card-img {
+            width: 100%;
+            height: 120px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffccff;
+            font-size: 1em;
+        }
+
+        .wave-card h3 {
+            color: #030000 !important;
+            margin-bottom: 8px;
+            text-shadow: 0 0 8px #ff99cc;
+        }
+
+        .wave-card p {
+            color: #000000 !important;
+            font-size: 0.85em;
+            line-height: 1.4;
+            font-weight: 400;
+        }
+
+        .wave-card small {
+            color: #080202 !important;
+            font-weight: 600;
+        }
+
+        .wave-card-img span {
+            color: #000000 !important;
+            font-weight: 500;
+        }
+
+        .gender-container {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            margin: 40px 0;
+        }
+
+        .gender-option {
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .gender-option:hover {
+            transform: scale(1.1);
+        }
+
+        .gender-option.selected .cat-head {
+            border: 6px solid #ff99cc;
+            box-shadow: 0 0 50px #ff99cc;
+        }
+
+        .cat-head {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffcc99, #ffaa88);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5em;
+            margin-bottom: 15px;
+            border: 4px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .background-slideshow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0.3;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .outfit-display {
+            display: flex;
+            justify-content: center;
+            margin: 40px 0;
+        }
+
+        .hat, .top, .bottom, .shoes, .weapon {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .weapon {
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2em;
+            max-width: 100px;
+        }
+
+        .cat-model {
+            padding: 20px 40px 20px 20px;
+            width: 200px;
+            height: 300px;
+            background: linear-gradient(135deg, #ffcc99, #ffaa88);
+            border-radius: 100px 100px 50px 50px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 20px;
+            font-size: 3em;
+            position: relative;
+            border: 4px solid #ff99cc;
+            margin: 0 auto;
+        }
+
+        .hat { position: absolute; top: -20px; font-size: 2em; }
+        .top { position: absolute; top: 80px; font-size: 2em; }
+        .bottom { position: absolute; bottom: 80px; font-size: 2em; }
+        .shoes { position: absolute; bottom: -20px; font-size: 2em; }
+
+        .result-container {
+            text-align: center;
+            font-size: 2em;
+            margin: 30px 0;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid #ff99cc;
+            color: white;
+            font-size: 1.1em;
+            margin: 20px 0;
+            min-height: 120px;
+            resize: vertical;
+            -webkit-appearance: none;
+        }
+
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            margin: 30px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff99cc, #ff66aa);
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        .crisis-container {
+            display: flex;
+            gap: 30px;
+            margin: 30px 0;
+            width: 100%;
+        }
+
+        .crisis-news {
+            width: 60%;
+            background: rgba(30, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid #ff3333;
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.5);
+        }
+
+        .news-banner {
+            font-size: 1.2em;
+            color: #ff6666;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+
+        .crisis-headline {
+            font-size: 2em;
+            color: #ffffff;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            text-shadow: 0 0 10px #ff3333;
+        }
+
+        .crisis-core {
+            font-size: 1.3em;
+            color: #ffcccc;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .crisis-derivative {
+            font-size: 1.1em;
+            color: #ff9999;
+            line-height: 1.5;
+        }
+
+        .cat-alert {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 153, 204, 0.2);
+            border-radius: 10px;
+            font-size: 1.1em;
+            color: #ffccff;
+            border-left: 4px solid #ff99cc;
+        }
+
+        .crisis-relation {
+            width: 40%;
+            background: rgba(0, 0, 30, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid #9999ff;
+            box-shadow: 0 0 20px rgba(153, 153, 255, 0.5);
+        }
+
+        .relation-title {
+            font-size: 1.5em;
+            color: #99ccff;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .relation-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(153, 204, 255, 0.2);
+        }
+
+        .relation-icon {
+            color: #ff99cc;
+            font-size: 1.2em;
+            margin-top: 2px;
+        }
+
+        .relation-text {
+            color: #ffffff;
+            font-size: 1em;
+            line-height: 1.4;
+        }
+
+        .highlight {
+            color: #ff99cc;
+            font-weight: bold;
+            text-shadow: 0 0 5px #ff66aa;
+        }
+
+        /* AI功能样式 */
+        .ai-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            border: 1px solid #ff99cc;
+        }
+
+        .ai-title {
+            font-size: 1.3em;
+            color: #ff99cc;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .ai-result {
+            color: #ffffff;
+            line-height: 1.6;
+            font-size: 1.1em;
+            min-height: 60px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .loading {
+            color: #ff99cc;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="space-cat-nest"></div>
+    <div class="background-slideshow" id="slideshow"></div>
+
+    <div class="game-container" id="gameContainer">
+        <!-- 页面1: 首页 -->
+        <div id="page1" class="page">
+            <div class="title">😺 WELCOME TO 2036 😺</div>
+            <div class="title" style="font-size: 3em;">CATS SAVE THE WORLD!</div>
+            <div class="subtitle">✨ The future needs paws... and you! ✨</div>
+            <div style="text-align: center; margin: 50px 0;">
+                <div style="font-size: 8em; animation: glow 2s infinite;">🐱</div>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn" onclick="nextPage(2)">Start Your Adventure →</button>
+            </div>
+        </div>
+
+        <!-- 页面2: 选择性别 -->
+        <div id="page2" class="page hidden">
+            <div class="title">Choose Your Hero</div>
+            <div class="gender-container">
+                <div class="gender-option" onclick="selectGender('male')" id="genderMale">
+                    <div class="cat-head">
+                        <img src="帅气男头.png" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                    </div>
+                    <div style="font-size: 1.5em;">Handsome Boy Cat</div>
+                </div>
+                <div class="gender-option" onclick="selectGender('female')" id="genderFemale">
+                    <div class="cat-head">
+                        <img src="魅力女头.png" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                    </div>
+                    <div style="font-size: 1.5em;">Pretty Girl Cat</div>
+                </div>
+            </div>
+            <button class="btn" onclick="nextPage(3)" id="genderNextBtn" disabled>Next →</button>
+        </div>
+
+        <!-- 页面3: 选择职业 -->
+        <div id="page3" class="page hidden">
+            <div class="title">Choose Your Cat</div>
+            <div class="cards-container" id="careerCards"></div>
+            <div style="text-align: center;">
+                <button class="btn" onclick="nextPage(4)" id="careerNextBtn" disabled>Next →</button>
+            </div>
+        </div>
+
+        <!-- 页面4: 剧情 -->
+        <div id="page4" class="page hidden" style="
+            position: relative;
+            width: 100%;
+            height: 100%;
+            padding: 40px;
+            border-radius: 40px;
+            box-sizing: border-box;
+            background-image: url('第四页背景.png'); 
+            background-size: cover;   
+            background-position: center; 
+            background-repeat: no-repeat; 
+        ">
+            <div style="
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                border-radius: 40px;
+                z-index: 0;
+            "></div>
+            <div style="position: relative; z-index: 1;">
+                <div class="title" style="font-size: 4.5em;">2036: The Crisis</div>
+                <div class="subtitle" style="
+                    margin: 50px 0;
+                    line-height: 1.8;
+                    font-size: 2.2em;
+                    color: #fff;
+                    text-shadow: 0 0 15px #ff99cc;
+                ">
+                    Earth is in danger! <br>
+                    AI has gone rogue, climate is collapsing, <br>
+                    and only CATS (with your guidance) can save humanity!
+                </div>
+                <div style="text-align: center; margin-top: 40px;">
+                    <button class="btn" onclick="nextPage(5)">Begin Mission →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页面5: 波浪卡抽取 -->
+        <div id="page5" class="page hidden">
+            <div class="title">Draw Future Waves</div>
+            <div class="subtitle">Each wave shapes the future. Draw 5 cards!</div>
+            <div class="cards-container" id="waveCards"></div>
+            
+            <!-- AI波浪卡解读功能 -->
+            <div class="ai-section">
+                <div class="ai-title">🤖 AI Wave Card Analysis</div>
+                <button class="btn" onclick="aiAnalyzeWaves()" style="margin-bottom: 10px; padding: 10px 20px; font-size: 1em;">Analyze My Cards</button>
+                <div class="ai-result" id="aiWaveResult">Click the button to get AI analysis of your drawn waves!</div>
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="btn" onclick="drawWaveCard()" id="drawWaveBtn">Draw Card</button>
+                <button class="btn hidden" onclick="nextPage(6)" id="waveNextBtn">Continue →</button>
+            </div>
+        </div>
+
+        <!-- 页面6: 压力测试 -->
+        <div id="page6" class="page hidden">
+            <div class="title">⚠️ STRESS TEST ⚠️</div>
+            <div class="crisis-container">
+                <div class="crisis-news">
+                    <div class="news-banner">BREAKING NEWS • FEBRUARY 22,2036 • GLOBAL CRISIS ALERT</div>
+                    <div class="crisis-headline" id="crisisHeadline"></div>
+                    <div class="crisis-core" id="crisisCore"></div>
+                    <div class="crisis-derivative" id="crisisDerivative"></div>
+                    <div class="cat-alert" id="catAlert"></div>
+                </div>
+                <div class="crisis-relation">
+                    <div class="relation-title">🔗 Crisis & Your Choices</div>
+                    <div id="relationList"></div>
+                </div>
+            </div>
+            
+            <!-- AI危机建议功能 -->
+            <div class="ai-section">
+                <div class="ai-title">🤖 AI Crisis Solution Suggestion</div>
+                <button class="btn" onclick="aiSuggestSolution()" style="margin-bottom: 10px; padding: 10px 20px; font-size: 1em;">Get Suggestions</button>
+                <div class="ai-result" id="aiCrisisResult">Click the button to get AI suggestions for solving this crisis!</div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="nextPage(7)">Face the Challenge →</button>
+            </div>
+        </div>
+
+        <!-- 页面7: 价值观选择 + 换装 -->
+        <div id="page7" class="page hidden">
+            <div class="title">Choose Your Values & Get Dressed!</div>
+            <div class="cards-container" id="valuesCards"></div>
+            <div class="outfit-display">
+                <div class="cat-model" id="catModel">
+                    <div class="hat" id="hat">🐱</div>
+                    <div class="top" id="top"></div>
+                    <div class="bottom" id="bottom"></div>
+                    <div class="shoes" id="shoes"></div>
+                    <div class="weapon" id="weapon"></div>
+                </div>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn" onclick="nextPage(8)" id="valuesNextBtn" disabled>Continue →</button>
+            </div>
+        </div>
+
+        <!-- 页面8: 连接波浪+冲击+提交 -->
+        <div id="page8" class="page hidden">
+            <div class="title">Connect Waves & Crisis</div>
+            <div class="subtitle">How can these waves solve the 2036 crisis?</div>
+            <div class="cards-container" id="selectedWavesDisplay"></div>
+            
+            <!-- AI自动生成解决方案 -->
+            <div class="ai-section">
+                <div class="ai-title">🤖 AI Generate Solution</div>
+                <button class="btn" onclick="aiGenerateSolution()" style="margin-bottom: 10px; padding: 10px 20px; font-size: 1em;">Auto-Generate Solution</button>
+                <div class="ai-result" id="aiSolutionResult">Click the button to let AI generate a solution for you!</div>
+            </div>
+            
+            <textarea id="solution" rows="4" placeholder="Type your solution... (use keywords like save, rescue, AI, future, tech, innovation...)"></textarea>
+            <div style="text-align: center;">
+                <button class="btn" onclick="checkSolution()">Submit Mission</button>
+            </div>
+        </div>
+
+        <!-- 页面9: 结果 -->
+        <div id="page9" class="page hidden">
+            <div class="result-container" id="result"></div>
+            
+            <!-- AI结果分析 -->
+            <div class="ai-section">
+                <div class="ai-title">🤖 AI Mission Analysis</div>
+                <div class="ai-result" id="aiResultAnalysis"></div>
+            </div>
+            
+            <div style="text-align: center; font-size: 5em; margin: 30px 0;" id="resultEmoji"></div>
+            <div style="text-align: center;">
+                <button class="btn" onclick="resetGame()">Play Again →</button>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let currentPage = 1;
+        let selectedGender = null;
+        let selectedCareer = null;
+        let drawnWaves = [];
+        let selectedValues = [];
+        let waveCardsDrawn = 0;
+        const maxWaveCards = 5; 
+        const requiredTechCards = 2; 
+        let drawnTechCards = 0; 
+        let remainingWaves = [];
+        let currentOutfit = null; 
+
+        // 职业数据
+        const careers = [
+            { id: 'scientist', name: 'Scientist Kitty', image: '科学猫.png' }, 
+            { id: 'doctor', name: 'Doctor Kitty', image: '医生猫.png' },
+            { id: 'teacher', name: 'Teacher Kitty', image: '老师猫.png' },
+            { id: 'engineer', name: 'Engineer Kitty', image: 'engineer猫.png' },
+            { id: 'artist', name: 'Artist Kitty', image: '艺术猫.png' }
+        ];
+
+        // 波浪卡数据
+        const waves = [
+    { name: "Future Workplace", domain: "Economy", stage: "Driving", desc: "远程办公 / 技术融合 / 新型组织架构", bg: "linear-gradient(45deg, #ff9a9e, #fad0c4)", tech: false },
+    { name: "Space Data Economy", domain: "Economy", stage: "Emerging", desc: "卫星影像 / 太空数据分析商业应用", bg: "linear-gradient(45deg, #a1c4fd, #c2e9fb)", tech: false },
+    { name: "He Economy", domain: "Economy", stage: "Driving", desc: "男性消费经济崛起（晚婚 / 男性气质变迁）", bg: "linear-gradient(45deg, #f6d365, #fda085)", tech: false },
+    { name: "Green Concrete", domain: "Environment & Sustainability", stage: "Brewing", desc: "低碳水泥 / 混凝土替代材料", bg: "linear-gradient(45deg, #84fab0, #8fd3f4)", tech: false },
+    { name: "Plant Milk", domain: "Environment & Sustainability", stage: "Trending", desc: "燕麦 / 麻 / 香蕉等植物奶低耗提取", bg: "linear-gradient(45deg, #a8edea, #fed6e3)", tech: false },
+    { name: "Decarbonisation", domain: "Environment & Sustainability", stage: "Driving", desc: "减少化石燃料温室气体排放", bg: "linear-gradient(45deg, #ffecd2, #fcb69f)", tech: false },
+    { name: "Direct Air Capture", domain: "Environment & Sustainability", stage: "Brewing", desc: "大气捕碳技术（200-700 美元 / 吨）", bg: "linear-gradient(45deg, #d4fc79, #96e6a1)", tech: false },
+    { name: "Orbital Debris Concern", domain: "Environment & Sustainability", stage: "Trending", desc: "太空垃圾成轨道可持续威胁", bg: "linear-gradient(45deg, #c3cfe2, #c3cfe2)", tech: false },
+    { name: "Earth Observation for Climate", domain: "Environment & Sustainability", stage: "Driving", desc: "卫星监测温室气体 / 海平面 / 森林砍伐", bg: "linear-gradient(45deg, #ffd1ff, #fa8bff)", tech: false },
+    { name: "Neuropolitics", domain: "Governance", stage: "Signaling", desc: "神经科学应用于政治传播 / 选民分析", bg: "linear-gradient(45deg, #6dd5ed, #2193b0)", tech: false },
+    { name: "EU AI Act", domain: "Governance", stage: "Trending", desc: "欧盟 AI 监管框架（最终协商中）", bg: "linear-gradient(45deg, #f37055, #ef4e7b)", tech: false },
+    { name: "Reskilling Imperative", domain: "Governance", stage: "Emerging", desc: "未来职业工人再培训需求", bg: "linear-gradient(45deg, #ffc3a0, #ffafbd)", tech: false },
+    { name: "Right to be Forgotten", domain: "Governance", stage: "Signaling", desc: "网络个人信息删除合法权", bg: "linear-gradient(45deg, #43cea2, #185a9d)", tech: false },
+    { name: "Health as a Public Duty", domain: "Governance", stage: "Trending", desc: "政府主导公共健康 / 医疗体系", bg: "linear-gradient(45deg, #8fd3f4, #84fab0)", tech: false },
+    { name: "Bird-Safe Skyline Initiative", domain: "Governance", stage: "Signaling", desc: "纽约调暗灯光减少鸟类碰撞", bg: "linear-gradient(45deg, #fad0c4, #ff9a9e)", tech: false },
+    { name: "AI-Facilitated Democracy", domain: "Governance", stage: "Brewing", desc: "AI 辅助公民协商 / 公共意见总结", bg: "linear-gradient(45deg, #a1c4fd, #c2e9fb)", tech: false },
+    { name: "Space Militarization", domain: "Governance", stage: "Trending", desc: "太空监视 / 反卫星国防技术", bg: "linear-gradient(45deg, #f6d365, #fda085)", tech: false },
+    { name: "Interplanetary Governance", domain: "Governance", stage: "Brewing", desc: "火星等星际定居法律政治框架", bg: "linear-gradient(45deg, #84fab0, #8fd3f4)", tech: false },
+    { name: "Off-World Identity", domain: "Social & Culture", stage: "Signaling", desc: "星际永久居住的人类身份文化探讨", bg: "linear-gradient(45deg, #a8edea, #fed6e3)", tech: false },
+    { name: "Intentional Tech Use", domain: "Social & Culture", stage: "Brewing", desc: "刻意限制技术使用提升心理健康", bg: "linear-gradient(45deg, #ffecd2, #fcb69f)", tech: false },
+    { name: "Nano 3D Printing", domain: "Technology", stage: "Brewing", desc: "高精度微型定制部件打印", bg: "linear-gradient(45deg, #d4fc79, #96e6a1)", tech: true },
+    { name: "Social Commerce", domain: "Technology", stage: "Trending", desc: "社交网络赋能电商", bg: "linear-gradient(45deg, #ffd1ff, #fa8bff)", tech: true },
+    { name: "Human-Robot Co-working", domain: "Technology", stage: "Emerging", desc: "人机协作提升生产力", bg: "linear-gradient(45deg, #6dd5ed, #2193b0)", tech: true },
+    { name: "Technology-Driven Education", domain: "Technology", stage: "Driving", desc: "AI 自适应个性化学习", bg: "linear-gradient(45deg, #f37055, #ef4e7b)", tech: true },
+    { name: "Multiomic Sequencing", domain: "Technology", stage: "Brewing", desc: "多组学测序全维度生物分析", bg: "linear-gradient(45deg, #ffc3a0, #ffafbd)", tech: true },
+    { name: "Blockchain and Digital Currencies", domain: "Technology", stage: "Driving", desc: "去中心化账本点对点金融", bg: "linear-gradient(45deg, #43cea2, #185a9d)", tech: true },
+    { name: "Super-Efficient Solar", domain: "Technology", stage: "Emerging", desc: "晶体层提升太阳能电池效率", bg: "linear-gradient(45deg, #8fd3f4, #84fab0)", tech: true },
+    { name: "Digital Provenance", domain: "Technology", stage: "Emerging", desc: "水印 / 加密验证数字内容溯源", bg: "linear-gradient(45deg, #fad0c4, #ff9a9e)", tech: true },
+    { name: "AI Ethics", domain: "Technology", stage: "Emerging", desc: "AI 偏见 / 透明性 / 问责制伦理探讨", bg: "linear-gradient(45deg, #a1c4fd, #c2e9fb)", tech: true },
+    { name: "Peer-to-Peer and Open-Source Approaches", domain: "Technology", stage: "Driving", desc: "去中心化开源协作", bg: "linear-gradient(45deg, #f6d365, #fda085)", tech: true },
+    { name: "Soft Robotics", domain: "Technology", stage: "Brewing", desc: "柔性材料仿生机器人（安全人机交互）", bg: "linear-gradient(45deg, #84fab0, #8fd3f4)", tech: true },
+    { name: "Quantum Computing", domain: "Technology", stage: "Emerging", desc: "量子比特高速计算", bg: "linear-gradient(45deg, #a8edea, #fed6e3)", tech: true },
+    { name: "Urban Air Mobility", domain: "Technology", stage: "Emerging", desc: "城市小型自动驾驶 / 有人飞行器", bg: "linear-gradient(45deg, #ffecd2, #fcb69f)", tech: true },
+    { name: "DeepSeek Moment", domain: "Technology", stage: "Signaling", desc: "中国低成本 AI 模型对标西方", bg: "linear-gradient(45deg, #d4fc79, #96e6a1)", tech: true },
+    { name: "Space Pharmaceuticals", domain: "Well-being", stage: "Signaling", desc: "微重力研发 / 制造特殊药物", bg: "linear-gradient(45deg, #ffd1ff, #fa8bff)", tech: false },
+    { name: "Social Prescriptions", domain: "Well-being", stage: "Signaling", desc: "医生开具 “社交处方” 缓解孤独", bg: "linear-gradient(45deg, #6dd5ed, #2193b0)", tech: false },
+    { name: "Quantified Patient", domain: "Well-being", stage: "Trending", desc: "技术追踪个人数据改善健康", bg: "linear-gradient(45deg, #f37055, #ef4e7b)", tech: false },
+    { name: "Chronobiology Medicine", domain: "Well-being", stage: "Brewing", desc: "生物钟定时治疗提升疗效", bg: "linear-gradient(45deg, #ffc3a0, #ffafbd)", tech: false },
+    { name: "Body Hardware Implants", domain: "Well-being", stage: "Trending", desc: "植入式设备增强人体能力 / 美学", bg: "linear-gradient(45deg, #43cea2, #185a9d)", tech: false },
+    { name: "Transhumanists", domain: "Well-being", stage: "Brewing", desc: "技术增强人类能力理念", bg: "linear-gradient(45deg, #8fd3f4, #84fab0)", tech: false },
+    { name: "Psychedelic-Assisted Therapy", domain: "Well-being", stage: "Brewing", desc: "致幻剂辅助心理治疗抑郁 / PTSD", bg: "linear-gradient(45deg, #fad0c4, #ff9a9e)", tech: false }
+ ];
+
+        // 价值观数据及对应服装
+        const values = [
+            { 
+                id: 'hero', 
+                name: 'Helping Others', 
+                emoji: '🦸', 
+                outfit: {
+                    hat: '🎩',
+                    top: '🦺',
+                    bottom: '👖',
+                    shoes: '🥾',
+                    weapon: '🗡️'
+                }
+            },
+            { 
+                id: 'merchant', 
+                name: 'Making Money', 
+                emoji: '💰', 
+                outfit: {
+                    hat: '🧢',
+                    top: '👔',
+                    bottom: '🩳',
+                    shoes: '👞',
+                    weapon: '💵'
+                }
+            },
+            { 
+                id: 'artist', 
+                name: 'Creative Work', 
+                emoji: '🎨', 
+                outfit: {
+                    hat: '🎭',
+                    top: '🎨',
+                    bottom: '👖',
+                    shoes: '👟',
+                    weapon: '🖌️'
+                }
+            },
+            { 
+                id: 'guardian', 
+                name: 'Job Security', 
+                emoji: '🛡️', 
+                outfit: {
+                    hat: '🪖',
+                    top: '🥼',
+                    bottom: '👖',
+                    shoes: '👢',
+                    weapon: '🛡️'
+                }
+            },
+            { 
+                id: 'family', 
+                name: 'Family Time', 
+                emoji: '👪', 
+                outfit: {
+                    hat: '🧢',
+                    top: '👕',
+                    bottom: '👖',
+                    shoes: '👟',
+                    weapon: '🏡'
+                }
+            }
+        ];
+
+        // 成功关键词
+        const successKeywords = ['save', 'rescue', 'ai', 'future', 'tech', 'innovation', 'protect', 'help', 'solve', 'together', 'cat', 'wave', 'crisis', '2036'];
+
+        // 初始化星星背景
+        function initStars() {
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.width = Math.random() * 3 + 'px';
+                star.style.height = star.style.width;
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                document.querySelector('.space-cat-nest').appendChild(star);
+            }
+        }
+
+        // 页面切换
+        function nextPage(pageNum) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page${pageNum}`).classList.remove('hidden');
+            currentPage = pageNum;
+            updateProgress();
+            
+            if (pageNum === 3) initCareerCards();
+            if (pageNum === 5) initWaveCards();
+            if (pageNum === 6) generateCustomCrisis();
+            if (pageNum === 7) initValuesCards();
+            if (pageNum === 8) showSelectedWaves();
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const progress = (currentPage / 9) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // 选择性别
+        function selectGender(gender) {
+            selectedGender = gender;
+            document.querySelectorAll('.gender-option').forEach(opt => opt.classList.remove('selected'));
+            document.getElementById(`gender${gender.charAt(0).toUpperCase() + gender.slice(1)}`).classList.add('selected');
+            document.getElementById('genderNextBtn').disabled = false;
+        }
+
+        // 初始化职业卡片
+        function initCareerCards() {
+            const container = document.getElementById('careerCards');
+            container.innerHTML = '';
+            careers.forEach(career => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => selectCareer(career.id);
+                card.innerHTML = `
+                    <img src="${career.image}" style="width: 100%; height: 150px; border-radius: 15px; object-fit: cover; margin-bottom: 10px;">
+                    <h3>${career.name}</h3>
+                `;
+                container.appendChild(card);
+            });
+            document.getElementById('careerNextBtn').disabled = true;
+        }
+
+        // 选择职业
+        function selectCareer(careerId) {
+            selectedCareer = careerId;
+            document.querySelectorAll('#careerCards .card').forEach(c => c.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+            document.getElementById('careerNextBtn').disabled = false;
+        }
+
+        // 初始化波浪卡区域
+        function initWaveCards() {
+            const container = document.getElementById('waveCards');
+            container.innerHTML = '';
+            drawnWaves = [];
+            waveCardsDrawn = 0;
+            drawnTechCards = 0;
+            remainingWaves = JSON.parse(JSON.stringify(waves));
+            document.getElementById('drawWaveBtn').classList.remove('hidden');
+            document.getElementById('waveNextBtn').classList.add('hidden');
+            document.getElementById('aiWaveResult').textContent = 'Click the button to get AI analysis of your drawn waves!';
+        }
+
+        // 抽取波浪卡
+        function drawWaveCard() {
+            const drawBtn = document.getElementById('drawWaveBtn');
+            if (drawBtn.disabled || waveCardsDrawn >= maxWaveCards) return;
+            
+            drawBtn.disabled = true;
+            drawBtn.textContent = 'Drawing...';
+            
+            // 优先抽技术卡直到2张
+            let candidateCards = remainingWaves;
+            if (drawnTechCards < requiredTechCards) {
+                candidateCards = remainingWaves.filter(card => card.tech === true);
+                if (candidateCards.length === 0) {
+                    candidateCards = remainingWaves;
+                }
+            }
+
+            const randomIndex = Math.floor(Math.random() * candidateCards.length);
+            const randomWave = candidateCards[randomIndex];
+            const removeIndex = remainingWaves.findIndex(c => c.name === randomWave.name);
+            remainingWaves.splice(removeIndex, 1);
+
+            if (randomWave.tech === true) {
+                drawnTechCards++;
+            }
+
+            drawnWaves.push(randomWave);
+            const container = document.getElementById('waveCards');
+            const card = document.createElement('div');
+            card.className = 'wave-card'; 
+            card.style.background = randomWave.bg;
+            card.innerHTML = `
+                <div class="wave-card-img">
+                    <span>${randomWave.domain} · ${randomWave.stage}</span>
+                </div>
+                <h3>🌊 ${randomWave.name}</h3>
+                <p>${randomWave.desc}</p>
+                ${randomWave.tech ? '<small style="color: #ff6666;">【技术领域必选】</small>' : ''}
+            `;
+            container.appendChild(card);
+
+            changeBackground(randomWave);
+            waveCardsDrawn++;
+            
+            drawBtn.disabled = false;
+            drawBtn.textContent = 'Draw Card';
+            
+            if (waveCardsDrawn >= maxWaveCards) {
+                document.getElementById('drawWaveBtn').classList.add('hidden');
+                document.getElementById('waveNextBtn').classList.remove('hidden');
+            }
+        }
+
+        // 切换背景
+        function changeBackground(wave) {
+            const slideshow = document.getElementById('slideshow');
+            slideshow.innerHTML = '';
+            
+            for (let i = 0; i < 3; i++) {
+                const slide = document.createElement('div');
+                slide.className = 'slide';
+                slide.style.background = wave.bg;
+                slide.style.backgroundImage = `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><text x="10" y="30" font-size="20" fill="white">${wave.name}</text><text x="10" y="60" font-size="15" fill="white">Wave ${i+1}</text></svg>')`;
+                slideshow.appendChild(slide);
+                
+                setTimeout(() => {
+                    slide.classList.add('active');
+                }, i * 1000);
+            }
+        }
+
+        // 初始化价值观卡片
+        function initValuesCards() {
+            const container = document.getElementById('valuesCards');
+            container.innerHTML = '';
+            currentOutfit = null;
+            
+            values.forEach(value => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => selectValue(value, card);
+                card.innerHTML = `
+                    <div style="font-size: 3em; margin-bottom: 10px;">${value.emoji}</div>
+                    <h3>${value.name}</h3>
+                    <div style="font-size: 1.2em; margin-top: 10px;">Weapon: ${value.outfit.weapon}</div>
+                `;
+                container.appendChild(card);
+            });
+            
+            updateOutfit();
+            document.getElementById('valuesNextBtn').disabled = true;
+        }
+
+        // 选择价值观
+        function selectValue(value, card) {
+            document.querySelectorAll('#valuesCards .card').forEach(c => {
+                c.classList.remove('selected');
+            });
+            card.classList.add('selected');
+            selectedValues = [value.id];
+            currentOutfit = value.outfit;
+            updateOutfit();
+            document.getElementById('valuesNextBtn').disabled = false;
+        }
+
+        // 更新服装显示
+        function updateOutfit() {
+            if (!currentOutfit) {
+                document.getElementById('hat').innerHTML = '🐱';
+                document.getElementById('top').innerHTML = '';
+                document.getElementById('bottom').innerHTML = '';
+                document.getElementById('shoes').innerHTML = '';
+                document.getElementById('weapon').innerHTML = '';
+                return;
+            }
+            document.getElementById('hat').innerHTML = currentOutfit.hat || '🐱';
+            document.getElementById('top').innerHTML = currentOutfit.top || '';
+            document.getElementById('bottom').innerHTML = currentOutfit.bottom || '';
+            document.getElementById('shoes').innerHTML = currentOutfit.shoes || '';
+            document.getElementById('weapon').innerHTML = currentOutfit.weapon || '';
+        }
+
+        // 显示已选择的波浪卡
+        function showSelectedWaves() {
+            const container = document.getElementById('selectedWavesDisplay');
+            container.innerHTML = '';
+            drawnWaves.forEach(wave => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.background = wave.bg;
+                card.innerHTML = `
+                    <h3>🌊 ${wave.name}</h3>
+                    <p>${wave.desc}</p>
+                `;
+                container.appendChild(card);
+            });
+            document.getElementById('aiSolutionResult').textContent = 'Click the button to let AI generate a solution for you!';
+        }
+
+        // 生成定制化危机
+        function generateCustomCrisis() {
+            const careerInfo = careers.find(c => c.id === selectedCareer) || { name: 'Unknown Cat', id: 'unknown' };
+            const careerName = careerInfo.name.replace(' Kitty', '');
+            const techWaves = drawnWaves.filter(w => w.tech === true);
+            const nonTechWaves = drawnWaves.filter(w => w.tech === false);
+            const coreWave = techWaves[0] || nonTechWaves[0] || { name: 'Unknown Wave', domain: 'Unknown' };
+            const secondaryWave = nonTechWaves[0] || techWaves[1] || coreWave;
+
+            const careerCrisisTemplates = {
+                scientist: {
+                    prefix: `${careerName} Cat's research on`,
+                    core: `a critical flaw in ${coreWave.name} has caused a global ${coreWave.domain} system collapse`,
+                    derivative: `Research labs worldwide are unable to validate data, leading to mistrust in scientific institutions and delayed climate/tech solutions.`
+                },
+                doctor: {
+                    prefix: `${careerName} Cat's medical network relying on`,
+                    core: `${coreWave.name} has suffered a data breach, exposing millions of patient records and disrupting ${coreWave.domain} healthcare services`,
+                    derivative: `Hospitals are overwhelmed with privacy complaints, and life-saving ${secondaryWave.name} treatments are delayed due to system shutdowns.`
+                },
+                teacher: {
+                    prefix: `${careerName} Cat's ${coreWave.name} education platform`,
+                    core: `has developed algorithmic bias, widening the learning gap in ${coreWave.domain} and triggering mass protests from parents`,
+                    derivative: `Schools are forced to abandon tech-driven learning, and ${secondaryWave.name} mental health support programs for students are underfunded.`
+                },
+                engineer: {
+                    prefix: `${careerName} Cat's ${coreWave.name} infrastructure project`,
+                    core: `has failed catastrophically, causing ${coreWave.domain} disruptions and safety hazards in urban areas`,
+                    derivative: `Public trust in engineering innovation plummets, and ${secondaryWave.name} green energy rollouts are halted indefinitely.`
+                },
+                artist: {
+                    prefix: `${careerName} Cat's ${coreWave.name} digital art platform`,
+                    core: `has been compromised by fake content, destroying the ${coreWave.domain} value of original works and triggering copyright crises`,
+                    derivative: `Artists lose income streams, and ${secondaryWave.name} cultural identity projects (Off-World Identity) are abandoned due to funding cuts.`
+                },
+                unknown: {
+                    prefix: `Your cat's work with`,
+                    core: `${coreWave.name} has triggered a global ${coreWave.domain} crisis with no clear solution`,
+                    derivative: `The crisis has spread to ${secondaryWave.domain}, causing widespread panic and economic instability.`
+                }
+            };
+
+            const template = careerCrisisTemplates[selectedCareer] || careerCrisisTemplates.unknown;
+            const headline = `${template.prefix} <span class="highlight">${coreWave.name}</span> triggers 2036 Global Crisis!`;
+            const coreText = `💥 Core Impact: ${template.core.replace(coreWave.name, `<span class="highlight">${coreWave.name}</span>`)}`;
+            const derivativeText = `⚠️ Derivative Impact: ${template.derivative.replace(secondaryWave.name, `<span class="highlight">${secondaryWave.name}</span>`).replace(secondaryWave.domain, `<span class="highlight">${secondaryWave.domain}</span>`)}`;
+            const catAlert = `🐱 Cat Agent Alert: As a <span class="highlight">${careerName} Cat</span>, only your expertise in <span class="highlight">${coreWave.name}</span> and <span class="highlight">${secondaryWave.name}</span> can solve this crisis!`;
+
+            let relationHTML = '';
+            relationHTML += `
+                <div class="relation-item">
+                    <div class="relation-icon">🐱</div>
+                    <div class="relation-text">Your Role: <span class="highlight">${careerInfo.name}</span> → Core crisis requires your professional expertise</div>
+                </div>
+            `;
+            relationHTML += `
+                <div class="relation-item">
+                    <div class="relation-icon">🌊</div>
+                    <div class="relation-text">Core Wave: <span class="highlight">${coreWave.name}</span> → Direct cause of the crisis (${coreWave.domain} domain)</div>
+                </div>
+            `;
+            relationHTML += `
+                <div class="relation-item">
+                    <div class="relation-icon">🌊</div>
+                    <div class="relation-text">Secondary Wave: <span class="highlight">${secondaryWave.name}</span> → Crisis spread to ${secondaryWave.domain} domain</div>
+                </div>
+            `;
+            if (techWaves.length > 0) {
+                relationHTML += `
+                    <div class="relation-item">
+                        <div class="relation-icon">🔧</div>
+                        <div class="relation-text">Tech Card: <span class="highlight">${techWaves[0].name}</span> → Technical flaw is the root cause</div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('crisisHeadline').innerHTML = headline;
+            document.getElementById('crisisCore').innerHTML = coreText;
+            document.getElementById('crisisDerivative').innerHTML = derivativeText;
+            document.getElementById('catAlert').innerHTML = catAlert;
+            document.getElementById('relationList').innerHTML = relationHTML;
+            document.getElementById('aiCrisisResult').textContent = 'Click the button to get AI suggestions for solving this crisis!';
+        }
+
+        // 检查解决方案
+        function checkSolution() {
+            const solution = document.getElementById('solution').value.toLowerCase().trim();
+            if (!solution) {
+                alert('Please enter your solution!');
+                return;
+            }
+            
+            const hasKeyword = successKeywords.some(keyword => solution.includes(keyword));
+            const resultDiv = document.getElementById('result');
+            const emojiDiv = document.getElementById('resultEmoji');
+            const aiAnalysisDiv = document.getElementById('aiResultAnalysis');
+            
+            // AI结果分析
+            let aiAnalysis = '';
+            if (hasKeyword) {
+                resultDiv.innerHTML = '🎉 MISSION SUCCESS! 🎉<br>The cats rush to save the universe!';
+                emojiDiv.innerHTML = '🚀🐱🌌';
+                aiAnalysis = `Great job! Your solution successfully uses key concepts like ${successKeywords.filter(k => solution.includes(k)).join(', ')} to address the crisis. As a ${selectedCareer || 'unknown'} cat, you leveraged the power of ${drawnWaves[0]?.name || 'future waves'} to save the world in 2036!`;
+            } else {
+                resultDiv.innerHTML = '😿 MISSION FAILED... 😿<br>The cats are crying...';
+                emojiDiv.innerHTML = '😭🐱💔';
+                aiAnalysis = `Your solution didn't include critical keywords related to the crisis. Try using words like: ${successKeywords.join(', ')}. Remember to connect your chosen waves (${drawnWaves.map(w => w.name).join(', ')}) to solving the 2036 crisis!`;
+            }
+            
+            aiAnalysisDiv.textContent = aiAnalysis;
+            nextPage(9);
+        }
+
+        // 重置游戏
+        function resetGame() {
+            selectedGender = null;
+            selectedCareer = null;
+            drawnWaves = [];
+            selectedValues = [];
+            waveCardsDrawn = 0;
+            drawnTechCards = 0;
+            remainingWaves = JSON.parse(JSON.stringify(waves));
+            currentOutfit = null;
+            
+            document.querySelectorAll('.gender-option').forEach(opt => opt.classList.remove('selected'));
+            document.getElementById('genderNextBtn').disabled = true;
+            document.getElementById('solution').value = '';
+            
+            nextPage(1);
+        }
+
+        // ---------------- AI功能 ----------------
+        // AI分析波浪卡
+        function aiAnalyzeWaves() {
+            if (drawnWaves.length === 0) {
+                alert('Please draw some wave cards first!');
+                return;
+            }
+            
+            const resultDiv = document.getElementById('aiWaveResult');
+            resultDiv.textContent = 'AI is analyzing your wave cards... 🤔';
+            resultDiv.classList.add('loading');
+            
+            // 模拟AI请求（实际项目中替换为真实API调用）
+            setTimeout(() => {
+                let analysis = `Your drawn waves include:
+${drawnWaves.map((w, i) => `${i+1}. ${w.name} (${w.domain} - ${w.stage}): ${w.desc}`).join('\n')}
+
+Key insights:
+- You have ${drawnTechCards} technical wave cards (required: 2)
+- Main domains: ${[...new Set(drawnWaves.map(w => w.domain))].join(', ')}
+- These waves show trends in ${drawnWaves.some(w => w.domain === '技术') ? 'technology innovation' : 'social/economic development'} that will shape 2036.`;
+                
+                resultDiv.textContent = analysis;
+                resultDiv.classList.remove('loading');
+            }, 2000);
+        }
+
+        // AI危机解决方案建议
+        function aiSuggestSolution() {
+            const resultDiv = document.getElementById('aiCrisisResult');
+            resultDiv.textContent = 'AI is generating crisis solutions... 🤔';
+            resultDiv.classList.add('loading');
+            
+            setTimeout(() => {
+                const careerName = selectedCareer ? selectedCareer.charAt(0).toUpperCase() + selectedCareer.slice(1) : 'Cat';
+                const coreWave = drawnWaves[0]?.name || 'future technology';
+                
+                let suggestion = `As a ${careerName} Cat, you can solve this crisis by:
+1. Using ${coreWave} to fix the technical flaw in the crisis system
+2. Leveraging your professional expertise to restore trust in affected institutions
+3. Applying ${drawnWaves[1]?.name || 'secondary wave'} to address the derivative impacts
+4. Collaborating with other cats to implement sustainable solutions
+5. Focus on keywords: ${successKeywords.slice(0, 5).join(', ')}`;
+                
+                resultDiv.textContent = suggestion;
+                resultDiv.classList.remove('loading');
+            }, 2000);
+        }
+
+        // AI自动生成解决方案
+        function aiGenerateSolution() {
+            if (drawnWaves.length === 0) {
+                alert('No wave cards drawn!');
+                return;
+            }
+            
+            const resultDiv = document.getElementById('aiSolutionResult');
+            const solutionTextarea = document.getElementById('solution');
+            resultDiv.textContent = 'AI is generating your solution... 🤔';
+            resultDiv.classList.add('loading');
+            
+            setTimeout(() => {
+                const careerName = selectedCareer ? selectedCareer.charAt(0).toUpperCase() + selectedCareer.slice(1) : 'Hero';
+                const waveNames = drawnWaves.map(w => w.name).join(', ');
+                
+                let solution = `As a ${careerName} Cat, I will use the power of ${waveNames} to save the world in 2036! First, I will leverage ${drawnWaves[0]?.name || 'future tech'} to fix the core crisis issue. Then, I will apply ${drawnWaves[1]?.name || 'innovative solutions'} to address the derivative impacts. With AI and innovative technology, we can protect humanity and solve this global crisis together!`;
+                
+                resultDiv.textContent = solution;
+                solutionTextarea.value = solution;
+                resultDiv.classList.remove('loading');
+            }, 2000);
+        }
+
+        // 初始化
+        initStars();
+    </script>
+</body>
+</html>
